@@ -4,10 +4,12 @@ import {
   Get,
   Post,
   Req,
+  UseGuards,
 } from '@nestjs/common';
 
 import { BookingsService } from './bookings.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
+import { RolesGuard } from '../auth/roles.guard';
 
 @Controller('bookings')
 export class BookingsController {
@@ -26,7 +28,9 @@ export class BookingsController {
     );
   }
 
+  // Admin/Librarian only
   @Get()
+  @UseGuards(RolesGuard)
   findAll() {
     return this.bookingsService.findAll();
   }

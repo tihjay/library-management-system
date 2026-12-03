@@ -1,27 +1,26 @@
 import {
   CanActivate,
   ExecutionContext,
+  ForbiddenException,
   Injectable,
 } from '@nestjs/common';
-import { Reflector } from '@nestjs/core';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
-  constructor(private reflector: Reflector) {}
+  canActivate(
+    context: ExecutionContext,
+  ): boolean {
+    const request = context.switchToHttp().getRequest();
 
-  canActivate(context: ExecutionContext): boolean {
-    const requiredRoles = this.reflector.getAllAndOverride<string[]>(
-      'roles',
-      [context.getHandler(), context.getClass()],
-    );
+    const role = request.user?.role;
 
-    if (!requiredRoles) {
+    if (
+      role === 'ADMIN' ||
+      role === 'LIBRARIAN'
+    ) {
       return true;
     }
 
-    const request = context.switchToHttp().getRequest();
-    const user = request.user;
-
-    return requiredRoles.includes(user.role);
+    throw new ForbiddenException('Access denied');
   }
 }

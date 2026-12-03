@@ -6,10 +6,13 @@ import {
   Patch,
   Post,
   Req,
+  UseGuards,
 } from '@nestjs/common';
 
 import { BorrowRequestsService } from './borrow-requests.service';
 import { CreateBorrowRequestDto } from './dto/create-borrow-request.dto';
+import { RolesGuard } from '../auth/roles.guard';
+
 type BorrowStatus =
   | 'PENDING'
   | 'APPROVED'
@@ -35,11 +38,13 @@ export class BorrowRequestsController {
   }
 
   @Get()
+  @UseGuards(RolesGuard)
   findAll() {
     return this.borrowRequestsService.findAll();
   }
 
   @Patch(':id')
+  @UseGuards(RolesGuard)
   updateStatus(
     @Param('id') id: string,
     @Body('status') status: BorrowStatus,
